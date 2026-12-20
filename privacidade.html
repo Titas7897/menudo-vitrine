@@ -20,7 +20,7 @@
 <tr><td>Endereço de entrega</td><td>Só se você escolher entrega em casa</td><td>Entregar a compra e calcular o frete</td><td>Execução de contrato (art. 7º, V)</td></tr>
 <tr><td>Localização do aparelho</td><td>Só se você tocar em usar a localização e o navegador pedir a sua permissão</td><td>Marcar o ponto exato da entrega no mapa</td><td>Consentimento (art. 7º, I), que você pode negar ou retirar</td></tr>
 <tr><td>Itens, valores, horário e forma de pagamento escolhida</td><td>Ao fazer um pedido</td><td>Separar, cobrar, emitir a nota fiscal e atender reclamações</td><td>Execução de contrato e obrigação legal (art. 7º, V e II)</td></tr>
-<tr><td>Nome e e-mail da conta</td><td>Se você entrar com uma conta</td><td>Mostrar o seu histórico de pedidos e as suas listas neste aparelho</td><td>Execução de contrato (art. 7º, V)</td></tr>
+<tr><td>Nome, e-mail e foto de perfil da conta Google</td><td>Só se você tocar em “Continuar com Google” e autorizar na tela do Google</td><td>Identificar a sua conta e mostrar o seu histórico de pedidos e as suas listas</td><td>Execução de contrato (art. 7º, V)</td></tr>
 <tr><td>Impressão criptografada do endereço de internet (IP)</td><td>Ao fazer um pedido ou consultar o andamento</td><td>Impedir robôs e abusos, limitando o número de pedidos e consultas por aparelho. Guardamos só uma impressão (sha256), não o endereço em si</td><td>Legítimo interesse em segurança e prevenção a fraude (art. 7º, IX)</td></tr>
 </tbody>
 </table>
@@ -34,6 +34,7 @@
 <li><strong>Supabase</strong>, que hospeda o nosso banco de dados em servidores em São Paulo (Brasil). Ela trata os dados só em nosso nome, como operadora.</li>
 <li><strong>Cloudflare</strong>, que entrega o site e protege contra ataques. Ela vê o endereço de internet de quem acessa.</li>
 <li><strong>OpenStreetMap</strong>, só quando você compartilha a localização para entrega: o mapa que mostra o ponto é carregado dos servidores dele, que recebem as coordenadas.</li>
+<li><strong>Google, no login</strong>, quando você escolhe “Continuar com Google”: o Google confirma quem você é e nos envia nome, e-mail e foto de perfil. O registro da conta fica no serviço de login do Supabase, em São Paulo. Não recebemos a sua senha do Google.</li>
 <li><strong>Google Maps e WhatsApp</strong>, só quando você toca nos links “Como chegar”, “Abrir conversa no WhatsApp” ou “Entrar no grupo de ofertas”. A partir daí vale a política de privacidade de cada serviço. No grupo de ofertas, outros participantes podem ver o seu número: não envie dados pessoais nem detalhes de pedido ali.</li>
 <li><strong>Autoridades</strong>, quando a lei ou uma ordem judicial exigir.</li>
 </ul>
@@ -45,6 +46,7 @@
 
 <h2>6. Por quanto tempo guardamos</h2>
 <ul>
+<li>Conta de cliente criada com o Google: enquanto você usar. Para apagar, peça ao encarregado (seção 1) e removemos o cadastro do serviço de login.</li>
 <li>Pedidos: 12 meses depois da compra, o nome, o telefone, o endereço e a localização são apagados automaticamente. Ficam só os números da venda (itens, valores, loja e data), que não identificam você, para a contabilidade e para a obrigação fiscal.</li>
 <li>Nota fiscal da compra: pelo prazo exigido pela legislação fiscal.</li>
 <li>Impressão do endereço de internet usada na consulta de andamento: 1 dia.</li>

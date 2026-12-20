@@ -36,6 +36,17 @@ export function sair() { guardarSessao(null); }
 export function entrarComGoogle() {
   location.href = `${NUVEM.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.origin + location.pathname)}`;
 }
+/** Nome e e-mail da conta que entrou, como o Google mandou. null sem sessão. */
+export async function usuario() {
+  const h = await cabecalhos();
+  if (!h.Authorization) return null;
+  let resp;
+  try { resp = await fetch(`${NUVEM.url}/auth/v1/user`, { headers: h }); }
+  catch { throw new Error("Sem conexão com o banco de dados. Confira a internet."); }
+  if (!resp.ok) { guardarSessao(null); throw new Error("Não deu para entrar com o Google. Tente de novo."); }
+  const u = await resp.json();
+  return { email: String(u.email || "").toLowerCase(), nome: String(u.user_metadata?.full_name || u.user_metadata?.name || u.email || "").slice(0, 40) };
+}
 /** Na volta do Google: guarda a sessão que veio no endereço e limpa o endereço. Devolve a mensagem de erro, ou "". */
 export function receberRetornoGoogle() {
   const p = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));

@@ -4,7 +4,7 @@ import { carregar, salvar, reiniciar, aoMudar, hoje, h, identidade } from "./est
 import { icone } from "./icones.js";
 import { puxar, aplicarEstoque } from "./estoque-nuvem.js";
 import { puxarCatalogo, aplicarCatalogo } from "./catalogo-nuvem.js";
-import { chamar } from "./nuvem.js";
+import { chamar, entrarComGoogle, receberRetornoGoogle, usuario, sair } from "./nuvem.js";
 import { CAMPANHAS, ARTE_CATEGORIA, COR_CATEGORIA, ARTE_KIT, ARTE_SERVICO, arteGrande } from "./campanhas.js";
 
 // com script, o CSS esconde os slides fora do ativo; sem script, o primeiro slide fica visível
@@ -587,8 +587,9 @@ let provedor = null;  // provedor escolhido na tela de entrada, enquanto a simul
 function contaEl() {
   if (S.conta) return h("div", { class: "caixa" }, h("h3", { class: "ola" }, h("span", { class: "selo-conta" }, icone("conta")), `Olá, ${S.conta.nome}`), h("p", { class: "suave" }, `Conta ${S.conta.provedor}: ${S.conta.email}.`),
     h("div", { class: "acoes" }, h("a", { class: "botao cheio", href: "#pedidos" }, "Histórico de compras e comprovantes"),
-      h("button", { type: "button", id: "sair", onclick: () => mudar(() => { S.conta = null; S.meus = []; }, "Você saiu da conta.") }, "Sair")));
-  const escolher = p => h("button", { type: "button", class: "provedor " + p.toLowerCase(), id: "entrar-" + p.toLowerCase(), onclick: () => { provedor = p; desenhar(); } }, "Continuar com " + p);
+      h("button", { type: "button", id: "sair", onclick: () => mudar(() => { if (S.conta.provedor === "Google") sair(); S.conta = null; S.meus = []; }, "Você saiu da conta.") }, "Sair")));
+  // Google é de verdade (Supabase Auth); Apple segue simulada até o app ser cadastrado na Apple
+  const escolher = p => h("button", { type: "button", class: "provedor " + p.toLowerCase(), id: "entrar-" + p.toLowerCase(), onclick: () => { if (p === "Google") return entrarComGoogle(); provedor = p; desenhar(); } }, "Continuar com " + p);
   if (!provedor) return h("div", { class: "caixa entrada" }, h("span", { class: "selo-conta" }, icone("conta")), h("h3", {}, "Entre na sua conta"),
     h("p", { class: "suave" }, "Seu histórico de compras, os comprovantes e as listas ficam guardados."),
     escolher("Google"), escolher("Apple"),
@@ -601,7 +602,7 @@ function contaEl() {
     const p = provedor; provedor = null;
     mudar(() => { S.conta = { nome, email, provedor: p }; }, `Olá, ${nome}. Seus pedidos ficam guardados no histórico.`);
   };
-  // shortcut: entrada simulada, sem senha e sem falar com o provedor; a real precisa do site publicado em https e do cadastro do app no Google e na Apple
+  // shortcut: entrada da Apple simulada, sem senha e sem falar com a Apple; a real precisa do cadastro do app na Apple
   return h("form", { class: "caixa entrada", onsubmit: entrar }, h("span", { class: "selo-conta" }, icone("conta")), h("h3", {}, "Entrar com " + provedor),
     h("p", { class: "suave" }, `Simulação: no site publicado, aqui abre a tela da ${provedor} e o nome e o e-mail vêm de lá. Nenhuma senha é pedida.`),
     h("div", { class: "campos" }, h("label", {}, "Nome", h("input", { type: "text", name: "nome", id: "login-nome", maxlength: 40, required: true, autocomplete: "name" })),
@@ -717,7 +718,15 @@ $("nav").append(...[...new Set(e.produtos.map(p => p.categoria))].sort().map(c =
 // "Categorias" no menu tira só o filtro da categoria visitada antes; a busca e os outros filtros ficam
 $("nav").querySelector('a[href="#catalogo"]:not(.cat-nav)').addEventListener("click", ev => { ev.preventDefault(); const { categoria, ...resto } = S.filtros; irCatalogo(resto); });
 
+// volta do Google: guarda a sessão, busca nome e e-mail que o Google mandou e abre a Conta
+const voltouDoGoogle = /access_token=/.test(location.hash), erroGoogle = receberRetornoGoogle();
 desenhar();
+if (erroGoogle) avisar(erroGoogle);
+else if (voltouDoGoogle) usuario().then(u => {
+  if (!u?.email) return;
+  mudar(() => { S.conta = { nome: u.nome, email: u.email, provedor: "Google" }; }, `Olá, ${u.nome}. Seus pedidos ficam guardados no histórico.`);
+  location.hash = "#conta";
+}).catch(erro => avisar(erro.message));
 // estoque que vale para todos os aparelhos; sem internet, a loja segue com o último número que conhecia
 /** Produtos, preços, ofertas, horários e estoque do banco, que valem para todos os aparelhos. Sem internet, fica o que o aparelho já tem. */
 async function atualizarDoBanco() {
