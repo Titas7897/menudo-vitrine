@@ -22,6 +22,9 @@ export const ARTE_CATEGORIA = { "Açougue": "artes/cat-acougue.webp", "Laticíni
   Bebidas: "artes/cat-bebidas.webp", Mercearia: "artes/cat-mercearia.webp", Limpeza: "artes/cat-limpeza.webp", Utilidades: "artes/cat-utilidades.webp" };
 // Cor de fundo do destaque de cada categoria (escura, para o texto branco ter contraste).
 export const COR_CATEGORIA = { "Açougue": "#8a1f10", "Laticínios": "#1d4e6b", Padaria: "#8f2414", Hortifruti: "#0b3d24", Bebidas: "#4a2a63", Mercearia: "#9a4310", Limpeza: "#0b5a3a", Utilidades: "#5b4a2e" };
+// marca-páginas do início, um por categoria, feitos no Gemini na paleta do site (fundo verde --titulo)
+export const MARCADOR = { "Açougue": "artes/marcadores/acougue.webp", Bebidas: "artes/marcadores/bebidas.webp", "Laticínios": "artes/marcadores/laticinios.webp", Limpeza: "artes/marcadores/limpeza.webp",
+  Mercearia: "artes/marcadores/mercearia.webp", Padaria: "artes/marcadores/padaria.webp", Utilidades: "artes/marcadores/utilidades.webp" };
 export const ARTE_KIT = { "kit-cafe": "artes/camp-cafe-da-manha.webp", "kit-churrasco": "artes/camp-kit-churrasco.webp", "kit-marmitas": "artes/kit-marmitas.webp", "kit-limpeza": "artes/kit-limpeza.webp" };
 export const ARTE_SERVICO = { retirada: "artes/serv-retirada.webp", whatsapp: "artes/serv-whatsapp.webp" };
 // Toda arte de artes/ tem uma versão com o dobro do tamanho em artes/grande/, usada no destaque do início.

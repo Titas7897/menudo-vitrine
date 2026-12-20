@@ -5,7 +5,7 @@ import { icone } from "./icones.js";
 import { puxar, aplicarEstoque } from "./estoque-nuvem.js";
 import { puxarCatalogo, aplicarCatalogo } from "./catalogo-nuvem.js";
 import { chamar, entrarComGoogle, receberRetornoGoogle, usuario, sair } from "./nuvem.js";
-import { CAMPANHAS, ARTE_CATEGORIA, COR_CATEGORIA, ARTE_KIT, ARTE_SERVICO, arteGrande } from "./campanhas.js";
+import { CAMPANHAS, ARTE_CATEGORIA, COR_CATEGORIA, MARCADOR, ARTE_KIT, ARTE_SERVICO, arteGrande } from "./campanhas.js";
 
 // com script, o CSS esconde os slides fora do ativo; sem script, o primeiro slide fica visível
 document.documentElement.classList.add("js");
@@ -188,12 +188,51 @@ async function escolherLoja(l) {
 const irCatalogo = filtros => { S.filtros = filtros; guardar(); if (location.hash === "#catalogo") desenhar(); else location.hash = "#catalogo"; };
 /** Uma prateleira por seção: ofertas da loja e depois cada categoria, com atalho para ver tudo no catálogo. */
 function blocoOfertas() {
-  const prateleira = (titulo, filtros, lista, pre = "") => !lista.length ? [] : [
+  const prateleira = (titulo, filtros, lista) => !lista.length ? [] : [
     h("div", { class: "cabeca" }, h("h2", {}, titulo), h("a", { href: "#catalogo", "aria-label": `Ver mais: ${titulo}`, onclick: ev => { ev.preventDefault(); irCatalogo(filtros); } }, "Ver mais")),
-    h("ul", { class: "trilho" }, lista.map(p => cartaoProduto(p, pre)))];
-  return [prateleira(`Ofertas da ${lojaAtual().nome}`, { oferta: true }, e.produtos.filter(p => r.ofertaDe(e, S.loja, p.id, dia)), "o-"),
-    [...new Set(e.produtos.map(p => p.categoria))].map(c => [r.campanhasVigentes(CAMPANHAS, S.loja, dia).slice(1).filter(x => x.categoria === c).map(x => campanhaEl(x)),
-      prateleira(c, { categoria: c }, e.produtos.filter(p => p.categoria === c))])];
+    h("ul", { class: "trilho" }, lista.map(p => cartaoProduto(p)))];
+  // a faixa de ofertas que passa sozinha entra no meio das prateleiras, para quebrar a sequência de cartões
+  const cats = [...new Set(e.produtos.map(p => p.categoria))], depois = Math.min(VITRINE_DEPOIS, cats.length - 1);
+  // com poucas categorias, a faixa entra antes da última, para nunca sumir
+  return cats.map((c, i) => [i === depois ? vitrineEl() : null,
+    r.campanhasVigentes(CAMPANHAS, S.loja, dia).slice(1).filter(x => x.categoria === c).map(x => campanhaEl(x)),
+    // ao lado de cada prateleira, um marca-página ilustrado da categoria
+    e.produtos.some(p => p.categoria === c) ? h("section", { class: "prateleira" + (MARCADOR[c] ? " com-marcador" : "") },
+      MARCADOR[c] ? h("img", { class: "marcador", src: MARCADOR[c], alt: "", width: 200, height: 542, loading: "lazy", decoding: "async" }) : null,
+      h("div", {}, prateleira(c, { categoria: c }, e.produtos.filter(p => p.categoria === c)))) : null]);
+}
+
+const VITRINE_MS = 3500, VITRINE_MAX = 12, VITRINE_DEPOIS = 3;  // entra depois das três primeiras categorias
+let vitrinePausada = false, vitrineRelogio = null;
+/** Faixa laranja de ofertas e destaques que anda sozinha: ofertas primeiro, depois um produto de cada categoria. */
+function vitrineEl() {
+  const comEstoque = p => r.precoProduto(e, S.loja, p.id, 1, dia).estoque > 0, emOferta = p => r.ofertaDe(e, S.loja, p.id, dia);
+  const ofertas = e.produtos.filter(p => emOferta(p) && comEstoque(p));
+  const um = [...new Set(e.produtos.map(p => p.categoria))].map(c => e.produtos.find(p => p.categoria === c && !emOferta(p) && comEstoque(p))).filter(Boolean);
+  const lista = [...ofertas, ...um].slice(0, VITRINE_MAX);
+  if (!lista.length) return [];
+  // quem está rolando com o dedo ou a roda do mouse não é atropelado: a passagem espera um pouco
+  let tocadoEm = 0;
+  const trilho = h("ul", { class: "trilho", onpointerdown: () => { tocadoEm = Date.now(); }, onwheel: () => { tocadoEm = Date.now(); } }, lista.map(p => cartaoProduto(p, "o-")));
+  const pausa = h("button", { type: "button", class: "pausa", onclick: () => { vitrinePausada = !vitrinePausada; rotulo(); } });
+  const rotulo = () => { pausa.classList.toggle("parada", vitrinePausada); pausa.setAttribute("aria-label", vitrinePausada ? "Continuar a passagem dos produtos" : "Pausar a passagem dos produtos"); };
+  rotulo();
+  const raiz = h("section", { class: "faixa-ofertas", "aria-label": "Ofertas e destaques" },
+    h("div", { class: "cabeca" }, h("h2", {}, ofertas.length ? `Ofertas da ${lojaAtual().nome}` : "Destaques da semana"),
+      h("a", { href: "#catalogo", onclick: ev => { ev.preventDefault(); irCatalogo(ofertas.length ? { oferta: true } : {}); } }, ofertas.length ? "Ver todas as ofertas" : "Ver o catálogo")),
+    trilho, lista.length > 2 ? pausa : null);
+  clearInterval(vitrineRelogio);
+  // como no destaque do topo: quem pediu menos movimento rola com o dedo ou o mouse
+  if (lista.length > 2 && !matchMedia("(prefers-reduced-motion: reduce)").matches) vitrineRelogio = setInterval(() => {
+    if (!raiz.isConnected) return clearInterval(vitrineRelogio);
+    const emUso = raiz.querySelector(":focus-visible") || (matchMedia("(hover: hover)").matches && raiz.matches(":hover"));
+    // um carrossel andando por vez: enquanto o destaque do topo está na tela, a vitrine espera
+    const giroNaTela = (document.querySelector(".giro")?.getBoundingClientRect().bottom ?? 0) > 0;
+    if (vitrinePausada || document.hidden || emUso || giroNaTela || Date.now() - tocadoEm < 8000) return;
+    const passo = trilho.firstElementChild.getBoundingClientRect().width + (parseFloat(getComputedStyle(trilho).columnGap) || 0), fim = trilho.scrollLeft + trilho.clientWidth >= trilho.scrollWidth - 4;
+    trilho.scrollTo({ left: fim ? 0 : trilho.scrollLeft + passo, behavior: "smooth" });
+  }, VITRINE_MS);
+  return raiz;
 }
 
 /** Gaveta lateral com a lista de compras: mesma conta da tela Lista, sem sair da página. */

@@ -308,7 +308,7 @@ h1 { font-size:2.25rem; font-weight:800; } h2 { font-size:1.6rem; margin-top:var
 .topo .nome { grid-area:nome; justify-self:center; background:var(--papel); padding:.3rem .7rem; border-radius:.5rem; }
 .topo .icones { grid-area:icones; }
 .topo > .busca-topo { grid-area:busca; display:flex; align-items:center; background:var(--papel); border-radius:var(--pilula); padding-left:var(--e4); }
-.busca-topo input { flex:1; min-width:0; margin:0; border:0; background:none; min-height:2.75rem; }
+.busca-topo input { flex:1; min-width:0; margin:0; border:0; background:none; min-height:2.75rem; color:var(--tinta); }
 .topo .icone-topo { color:var(--claro); }
 .topo .busca-topo .icone-topo, .topo #t-lista { color:var(--tinta); }
 .topo #t-lista { background:var(--papel); }
@@ -524,3 +524,30 @@ a.icone-topo, #nav a, .cabeca a, .fechar .marcar, .item > a.titulo { transition:
 
 /* faixa de demonstração: o site publicado usa a marca real, mas não vende de verdade */
 .faixa-demo { margin:0; padding:var(--e2) var(--e4); background:var(--etiqueta); color:var(--tinta); text-align:center; font-weight:600; }
+
+/* Faixa laranja de ofertas que passa sozinha, no meio das prateleiras do início.
+   Vai de ponta a ponta com border-image, sem mexer na largura do conteúdo (o body já corta o que passa da tela). */
+.faixa-ofertas { position:relative; margin-top:var(--e7); padding-block:var(--e5) var(--e6); border-image:conic-gradient(var(--oferta) 0 0) fill 0 // 0 100vmax; }
+/* cabeça com a figura feita no Gemini: frutas e pães nas bordas, título no centro laranja e liso */
+.faixa-ofertas > .cabeca:first-child { margin-top:0; min-height:clamp(9rem, 30vw, 15rem); flex-direction:column; align-items:center; justify-content:center; gap:0;
+  text-align:center; border-radius:var(--raio); background:url(../artes/fundo-ofertas.webp) center / cover no-repeat; }
+.faixa-ofertas > .cabeca h2 { max-width:55%; font-size:clamp(1.45rem, 1rem + 2vw, 2.4rem); text-shadow:0 1px 3px rgb(0 0 0 / .35); }
+.faixa-ofertas > .cabeca a { text-shadow:0 1px 3px rgb(0 0 0 / .35); }
+.faixa-ofertas h2, .faixa-ofertas .cabeca a { color:var(--claro); }
+.faixa-ofertas .cabeca a:hover { color:var(--etiqueta); }
+.faixa-ofertas .trilho { scroll-behavior:smooth; }
+.faixa-ofertas > .pausa { position:absolute; right:0; bottom:var(--e1); display:grid; place-items:center; width:2.75rem; height:2.75rem; min-height:0; padding:0;
+  border:0; border-radius:var(--raio); background:none; color:var(--claro); }
+.faixa-ofertas > .pausa:hover { background:var(--claro-18); }
+.faixa-ofertas :focus-visible { outline-color:var(--claro); }
+@media (prefers-reduced-motion:reduce) { .faixa-ofertas .trilho { scroll-behavior:auto; } }
+
+/* marca-página ilustrado ao lado de cada prateleira do início: fita alta com o pé recortado em V */
+.prateleira.com-marcador { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:var(--e5); align-items:stretch; margin-top:var(--e7); }
+.prateleira.com-marcador > div > .cabeca:first-child { margin-top:0; }
+/* o trilho normal avança até a borda da tela; ao lado da fita ele começa na mesma linha do título, sem encostar na figura */
+.prateleira.com-marcador .trilho { margin-inline:0; padding-inline:0; }
+.prateleira.com-marcador .marcador { height:calc(100% - var(--e3)); }  /* o pé da fita termina junto com os cartões, não na folga do trilho */
+.marcador { width:3.75rem; height:100%; min-height:12rem; object-fit:cover; border-radius:var(--raio) var(--raio) 0 0;
+  clip-path:polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 1rem), 0 100%); }
+@media (min-width:48rem) { .marcador { width:5.5rem; } }
