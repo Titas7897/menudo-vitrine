@@ -15,7 +15,7 @@ export const CRITERIOS = {
 };
 const MEDIDA = { g: [1000, "kg"], ml: [1000, "L"], un: [1, "unidade"] };
 
-export const reais = c => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+export const reais = c => typeof c !== "number" || !Number.isFinite(c) ? "sem valor" : (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 export const dataCurta = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7);
 /** "12,90" -> 1290. Só aceita "12", "12,9" ou "12.90"; "1.290,00", "12abc" e "-1" lançam erro em vez de virar outro valor em silêncio. */
 export function centavos(texto, campo) {
