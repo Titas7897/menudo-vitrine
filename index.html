@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f85000">
+<title>Supermercado Menudo</title>
+<meta name="description" content="Supermercado Menudo: compre pelo site e retire na loja.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo-menudo.png" type="image/png">
+<link rel="apple-touch-icon" href="logo-menudo.png">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+<p class="faixa-demo" role="note">Demonstração: os pedidos feitos aqui não são entregues nem cobrados.</p>
+<p class="faixa">Compre pelo site e retire na loja. As lojas abrem às 8h.</p>
+<header class="topo">
+  <button id="unidade" class="unidade" type="button">Escolher unidade</button>
+  <a class="nome" href="#inicio" data-nome>Supermercado Menudo</a>
+  <div class="icones">
+    <a class="icone-topo" id="t-busca" href="#catalogo" aria-label="Buscar produtos"></a>
+    <a class="icone-topo so-largo" id="t-conta" href="#conta" aria-label="Sua conta"></a>
+    <button class="icone-topo" id="t-lista" type="button" aria-label="Abrir a lista de compras" aria-haspopup="dialog"><span id="n-topo" class="conta" hidden></span></button>
+  </div>
+  <form id="busca-topo" class="busca-topo" role="search"><input type="search" name="q" aria-label="Buscar produtos" placeholder="O que você procura hoje?"><button class="icone-topo" aria-label="Buscar"></button></form>
+</header>
+<nav id="nav" aria-label="Seções do app">
+  <a href="#inicio">Início</a>
+  <a href="#catalogo">Categorias</a>
+  <a href="#lista">Lista<span id="n-lista" class="conta" hidden></span></a>
+  <a href="#pedidos">Pedidos</a>
+  <a href="#conta">Conta</a>
+</nav>
+<main>
+  <p id="aviso" role="status" aria-live="polite"></p>
+  <div id="tela"></div>
+  <p class="suave demo">Demonstração preparada para o Supermercado Menudo. Os endereços das lojas são reais; produtos, preços, ofertas e horários de retirada são fictícios. <a href="fotos/creditos.html">Créditos das fotos</a>. <a href="privacidade.html">Política de Privacidade</a>. <a href="termos.html">Termos de Uso</a>.</p>
+</main>
+<dialog id="dlg" aria-labelledby="dlg-titulo">
+  <h2 id="dlg-titulo" style="margin-top:0"></h2>
+  <div id="dlg-corpo"></div>
+  <div class="acoes"><button id="dlg-ok" class="cheio" type="button"></button><button id="dlg-nao" type="button"></button></div>
+</dialog>
+<dialog id="gaveta" class="gaveta" aria-labelledby="gaveta-titulo">
+  <div class="gaveta-topo"><h2 id="gaveta-titulo">Sua lista</h2><button id="gaveta-fechar" class="texto" type="button">Fechar</button></div>
+  <div id="gaveta-corpo"></div>
+</dialog>
+<noscript>Este site precisa de JavaScript para mostrar preços e montar o pedido.</noscript>
+<script type="module" src="js/loja.js"></script>
+</body>
+</html>

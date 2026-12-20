@@ -1,0 +1,12 @@
+{
+  "name": "Supermercado Menudo",
+  "short_name": "Menudo",
+  "description": "Compras para retirada na loja (demonstração com dados fictícios).",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f85000",
+  "theme_color": "#f85000",
+  "icons": [{ "src": "logo-menudo.png", "sizes": "447x447", "type": "image/png", "purpose": "any" }]
+}
