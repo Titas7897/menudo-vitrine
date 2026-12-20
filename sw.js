@@ -1,5 +1,5 @@
 // App instalável: tenta a rede primeiro (o conteúdo novo sempre vence) e usa a cópia guardada só sem conexão.
-const CACHE = "rede-demo-v24";
+const CACHE = "rede-demo-v25";
 const BASE = ["./", "index.html", "painel.html", "privacidade.html", "termos.html", "css/base.css", "js/loja.js", "js/painel.js", "js/entrada.js", "js/saida.js", "js/nuvem.js", "js/estoque-nuvem.js", "js/catalogo-nuvem.js", "js/regras.js", "js/estado.js", "js/dados.js", "js/icones.js", "js/campanhas.js", "fontes/barlow-400.woff2", "fontes/barlow-600.woff2", "fontes/barlow-condensed-700.woff2", "fontes/barlow-condensed-800.woff2", "manifest.json", "logo-menudo.png"];
 
 self.addEventListener("install", ev => ev.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));

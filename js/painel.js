@@ -66,6 +66,7 @@ async function atualizarEu() {
 async function sincronizar() {
   if (!sessao() || sincronizando) return;
   sincronizando = true;
+  const jaLigado = !!eu?.ativo;  // acabou de descobrir quem entrou: redesenha mesmo sem dado novo
   try {
     if (!eu?.ativo) { await atualizarEu(); if (!eu?.ativo) { if (!editando()) desenhar(false); return; } }  // esperando o dono liberar
     await enviarLigacoes("");
@@ -82,7 +83,7 @@ async function sincronizar() {
     const mudou = diferencas(e, novo).length > 0 || resumo(e) !== resumo(novo);
     e = novo; salvar(e);
     sincronia = { quando: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), erro: "" };
-    if (mudou && !editando()) desenhar(false);
+    if ((mudou || !jaLigado) && !editando()) desenhar(false);
   } catch (erro) {
     if (/não liberado/.test(erro.message)) eu = null;  // o dono bloqueou: volta a mostrar a espera
     sincronia = { ...sincronia, erro: erro.message };
