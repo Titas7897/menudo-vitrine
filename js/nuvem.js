@@ -32,6 +32,20 @@ export async function entrar(email, senha) { guardarToken(await auth("token?gran
 export async function criarConta(email, senha) { await auth("signup", { email, password: senha }); }
 export function sair() { guardarSessao(null); }
 
+/** Leva ao Google; o Google confirma o e-mail e devolve a pessoa a esta página com a sessão no # do endereço. */
+export function entrarComGoogle() {
+  location.href = `${NUVEM.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.origin + location.pathname)}`;
+}
+/** Na volta do Google: guarda a sessão que veio no endereço e limpa o endereço. Devolve a mensagem de erro, ou "". */
+export function receberRetornoGoogle() {
+  const p = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
+  if (!p.has("access_token") && !p.has("error")) return "";
+  history.replaceState(null, "", location.pathname);  // o token não fica no histórico nem em link copiado
+  if (p.has("error")) return "Não deu para entrar com o Google. Tente de novo.";
+  guardarToken({ access_token: p.get("access_token"), refresh_token: p.get("refresh_token"), expires_in: Number(p.get("expires_in")) || 3600 });
+  return "";
+}
+
 /** Cabeçalhos da chamada: com sessão válida, o banco sabe quem é o funcionário. Renova a sessão vencida. */
 async function cabecalhos() {
   let s = lerSessao();

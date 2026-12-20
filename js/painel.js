@@ -3,7 +3,7 @@ import * as r from "./regras.js";
 import { carregar, salvar, aoMudar, hoje, h, identidade } from "./estado.js";
 import { lerNFe, conferir, darEntrada } from "./entrada.js";
 import { baixarVenda, resolverPendencia } from "./saida.js";
-import { chamar, sessao, entrar, criarConta, sair } from "./nuvem.js";
+import { chamar, sessao, entrar, criarConta, sair, entrarComGoogle, receberRetornoGoogle } from "./nuvem.js";
 import { extrair, aplicarCatalogo, puxarCatalogo, enviarCatalogo } from "./catalogo-nuvem.js";
 import { diferencas, aplicarEstoque, todoEstoque, puxar, enfileirar, enviarFila, pendentes, guardarLigacoes, enviarLigacoes, ligacoesNovas, mesclarPainel } from "./estoque-nuvem.js";
 
@@ -112,12 +112,14 @@ function vBanco() {
     const criar = modoConta === "criar";
     return h("form", { class: "caixa", onsubmit: aoEntrar },
       h("h3", {}, criar ? "Criar conta de funcionário" : "Entrar no painel"),
-      h("p", { class: "suave" }, criar ? "Depois de criar, confirme pelo e-mail. O dono libera o seu acesso na aba Equipe." : "Entre com a sua conta para o estoque valer para todos os aparelhos. Sem entrar, o painel fica só neste aparelho."),
+      h("p", { class: "suave" }, criar ? "Com o Google não precisa confirmar e-mail. Com e-mail e senha, confirme pelo link que chegar. O dono libera o seu acesso na aba Equipe." : "Entre com a sua conta para o estoque valer para todos os aparelhos. Sem entrar, o painel fica só neste aparelho."),
+      h("div", { class: "acoes" }, h("button", { type: "button", class: "cheio", onclick: entrarComGoogle }, "Entrar com Google")),
+      h("p", { class: "suave" }, "Ou com e-mail e senha:"),
       h("div", { class: "campos" },
         criar ? h("label", {}, "Seu nome", h("input", { type: "text", name: "nome", id: "c-conta-nome", autocomplete: "name", required: true, maxlength: 60 })) : null,
         h("label", {}, "E-mail", h("input", { type: "email", name: "email", id: "c-conta-email", autocomplete: "username", required: true })),
         h("label", {}, "Senha", h("input", { type: "password", name: "senha", id: "c-conta-senha", autocomplete: criar ? "new-password" : "current-password", required: true, minlength: 6 }))),
-      h("div", { class: "acoes" }, h("button", { class: "cheio" }, criar ? "Criar conta" : "Entrar"),
+      h("div", { class: "acoes" }, h("button", {}, criar ? "Criar conta" : "Entrar"),
         h("button", { type: "button", class: "link", onclick: () => { modoConta = criar ? "entrar" : "criar"; desenhar(); } }, criar ? "Já tenho conta" : "Criar conta de funcionário")));
   }
   if (!eu)
@@ -411,8 +413,10 @@ function desenhar(limparAviso = true) {
   if (foco) $(foco)?.focus();
 }
 
+const erroGoogle = receberRetornoGoogle();  // antes do primeiro desenho, para o # do Google não virar rota
 addEventListener("hashchange", desenhar);
 // a loja mudou algo neste navegador; o pedido do site já foi ao banco pela própria loja
 aoMudar(novo => { e = novo; desenhar(); sincronizar(); });
 desenhar();
+if (erroGoogle) avisar(erroGoogle);
 sincronizar();
