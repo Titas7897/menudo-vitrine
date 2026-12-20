@@ -510,7 +510,7 @@ async function registrarNoBanco(estado, pedido, cesta, armadilha = "") {
   const itens = cesta.map(({ tipo, id, qtd, trocas }) => ({ tipo, id, qtd, trocas: trocas || {} }));
   const protocolo = await chamar("criar_pedido", { pedido: { loja: pedido.loja, fone4: pedido.fone4, horario: pedido.horarioId,
     modo: pedido.modo, total: pedido.total, cesta: itens, armadilha, dados: pedido } });
-  const oficial = { ...pedido, protocolo };
+  const oficial = { ...pedido, protocolo, doBanco: true };
   return { estado: { ...estado, pedidos: estado.pedidos.map(p => p === pedido ? oficial : p) }, pedido: oficial };
 }
 /** Recusa do banco com o nome do produto no lugar do código interno. */

@@ -60,7 +60,8 @@ export const ligacoesNovas = (antes, depois) =>
 
 /**
  * Junta ao estado o que o painel lê do banco: ligações, pendências do caixa, pedidos e últimas vendas.
- * Pedido que só existe neste aparelho (feito antes de ligar ao banco) continua na lista. Devolve estado novo.
+ * Pedido que só existe neste aparelho (feito antes de ligar ao banco) continua na lista; o que já veio do banco
+ * (marcado doBanco) e o banco não manda mais foi apagado lá e sai daqui também. Devolve estado novo.
  */
 export function mesclarPainel(e, dados) {
   const doBanco = new Set(dados.pedidos.map(p => p.protocolo));
@@ -68,7 +69,7 @@ export function mesclarPainel(e, dados) {
     ...e,
     ligacoes: { ...e.ligacoes, ...dados.ligacoes },
     pendencias: dados.pendencias.map(p => ({ id: p.id, chave: p.chave_nota, numero: p.numero, loja: p.loja, item: p.item })),
-    pedidos: [...dados.pedidos, ...e.pedidos.filter(p => !doBanco.has(p.protocolo))],
+    pedidos: [...dados.pedidos.map(p => ({ ...p, doBanco: true })), ...e.pedidos.filter(p => !p.doBanco && !doBanco.has(p.protocolo))],
     vendas: dados.vendas,
   };
 }
